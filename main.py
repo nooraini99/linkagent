@@ -29,3 +29,25 @@ def extract_niche(text):
 
 print(extract_price("GP price is $200"))
 print(extract_niche("Site is in finance niche"))
+
+# Example limits only - user will set their own
+NICHE_LIMITS = {
+    "general": 100,
+    "tech": 150,
+    "saas": 200,
+    "health": 200,
+    "finance": 250,
+    "casino": 400,
+}
+
+def decide(price, niche):
+    limit = NICHE_LIMITS.get(niche, 100)
+    if price <= limit:
+        return "accept"
+    if price <= limit * 1.5:
+        return "negotiate"
+    return "reject"
+
+print(decide(200, "finance"))
+print(decide(300, "finance"))
+print(decide(600, "finance"))
