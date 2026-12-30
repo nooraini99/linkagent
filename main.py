@@ -113,15 +113,28 @@ def load_sites():
     with open("sites.json") as f:
         return json.load(f)
 
+def write_sites(sites):
+    with open("sites.json", "w") as f:
+        json.dump(sites, f, indent=2)
+
 def save_site(site):
     sites = load_sites()
     for s in sites:
         if s["domain"] == site["domain"]:
-            return False
+            old = dict(s)
+            s["vendor_price"] = site["vendor_price"]
+            # 0 means the email did not mention it, so keep the saved value
+            s["dr"] = site["dr"] or s["dr"]
+            s["traffic"] = site["traffic"] or s["traffic"]
+            if s == old:
+                return "unchanged"
+            write_sites(sites)
+            if s["vendor_price"] != old["vendor_price"]:
+                return "price_updated"
+            return "stats_updated"
     sites.append(site)
-    with open("sites.json", "w") as f:
-        json.dump(sites, f, indent=2)
-    return True
+    write_sites(sites)
+    return "saved"
 
 print("---")
 print(len(load_sites()))
@@ -144,9 +157,15 @@ def handle_vendor_and_save(text):
             "traffic": extract_traffic(text),
             "vendor_price": extract_price(text),
         }
-        if save_site(site):
+        result = save_site(site)
+        if result == "saved":
             return reply + " Saved to sites.json."
-        return f'accept: Okay, ${site["vendor_price"]} works for {site["niche"]}. {site["domain"]} is already in my list.'
+        okay = f'accept: Okay, ${site["vendor_price"]} works for {site["niche"]}. {site["domain"]}'
+        if result == "price_updated":
+            return f'{okay} price updated to ${site["vendor_price"]}.'
+        if result == "stats_updated":
+            return f"{okay} stats updated."
+        return f"{okay} is already in my list."
     return reply
 
 
