@@ -69,3 +69,23 @@ print(process_vendor_email("Finance site, GP price is $200"))
 print(process_vendor_email("Finance site, GP price is $300"))
 print(process_vendor_email("Finance site, GP price is $600"))
 print(process_vendor_email("Finance site available"))
+
+SITES = [
+    {"domain": "financeblog.com", "niche": "finance", "dr": 50, "traffic": 20000, "vendor_price": 200},
+    {"domain": "techsite.com", "niche": "tech", "dr": 45, "traffic": 15000, "vendor_price": 120},
+    {"domain": "moneydaily.com", "niche": "finance", "dr": 60, "traffic": 40000, "vendor_price": 250},
+]
+
+MARGIN_PERCENT = 30
+
+def quote_client(niche):
+    lines = []
+    for site in SITES:
+        if site["niche"] == niche:
+            client_price = int(site["vendor_price"] * (1 + MARGIN_PERCENT / 100))
+            lines.append(f'{site["domain"]} - DR{site["dr"]} - {site["traffic"]} traffic - ${client_price}')
+    if not lines:
+        return "No matching sites yet."
+    return "\n".join(lines)
+
+print(quote_client("finance"))
