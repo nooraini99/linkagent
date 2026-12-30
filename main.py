@@ -102,3 +102,22 @@ def process_email(text):
 print("---")
 print(process_email("Hi, guest post on finance site, GP price is $300"))
 print(process_email("Hi, I need sites in finance niche, send list"))
+
+import json
+import os
+
+def load_sites():
+    if not os.path.exists("sites.json"):
+        return SITES
+    with open("sites.json") as f:
+        return json.load(f)
+
+def save_site(site):
+    sites = load_sites()
+    sites.append(site)
+    with open("sites.json", "w") as f:
+        json.dump(sites, f, indent=2)
+    return sites
+
+print("---")
+print(len(load_sites()))
