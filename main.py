@@ -89,3 +89,16 @@ def quote_client(niche):
     return "\n".join(lines)
 
 print(quote_client("finance"))
+
+def process_email(text):
+    kind = classify_email(text)
+    if kind == "vendor":
+        return process_vendor_email(text)
+    if kind == "client":
+        niche = extract_niche(text)
+        return f"Hi, here are matching {niche} sites:\n" + quote_client(niche)
+    return "other: ignore"
+
+print("---")
+print(process_email("Hi, guest post on finance site, GP price is $300"))
+print(process_email("Hi, I need sites in finance niche, send list"))
