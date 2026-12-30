@@ -140,7 +140,8 @@ print("---")
 print(len(load_sites()))
 
 def extract_domain(text):
-    match = re.search(r"([a-zA-Z0-9-]+\.[a-zA-Z]{2,})", text)
+    # skips http(s):// and www. so every form of a site gives the same domain
+    match = re.search(r"(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})", text, re.I)
     if match:
         return match.group(1).lower()
     return None
@@ -151,9 +152,10 @@ def resolve_niche(text):
     domain = extract_domain(text)
     for site in load_sites():
         if site["domain"] == domain:
-            # ignore the domain itself, so "healthtech.com" does not count as "tech"
-            niche = extract_niche(text.lower().replace(domain, ""))
-            return site["niche"] if niche == "general" else niche
+            return site["niche"]
+    if domain:
+        # ignore the domain itself, so "healthtech.com" does not count as "tech"
+        text = text.lower().replace(domain, "")
     return extract_niche(text)
 
 def handle_vendor_and_save(text):
