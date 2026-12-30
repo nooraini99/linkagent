@@ -51,3 +51,21 @@ def decide(price, niche):
 print(decide(200, "finance"))
 print(decide(300, "finance"))
 print(decide(600, "finance"))
+
+def process_vendor_email(text):
+    price = extract_price(text)
+    niche = extract_niche(text)
+    if price is None:
+        return "ask_price: Hi, what is your best GP and LI price? Dofollow?"
+    action = decide(price, niche)
+    limit = NICHE_LIMITS.get(niche, 100)
+    if action == "accept":
+        return f"accept: Okay, ${price} works for {niche}. I will add it to my list."
+    if action == "negotiate":
+        return f"negotiate: That is high for {niche}. I can do ${limit} if that works."
+    return f"reject: Thanks, ${price} will not work for my {niche} clients."
+
+print(process_vendor_email("Finance site, GP price is $200"))
+print(process_vendor_email("Finance site, GP price is $300"))
+print(process_vendor_email("Finance site, GP price is $600"))
+print(process_vendor_email("Finance site available"))
