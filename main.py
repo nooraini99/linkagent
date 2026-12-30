@@ -158,3 +158,14 @@ def quote_client_saved(niche):
     return "\n".join(lines) if lines else "No matching sites yet."
 
 print(quote_client_saved("finance"))
+
+def extract_dr(text):
+    match = re.search(r"DR\s*(\d+)", text, re.I)
+    return int(match.group(1)) if match else 0
+
+def extract_traffic(text):
+    match = re.search(r"traffic\s*(\d+)", text, re.I)
+    return int(match.group(1)) if match else 0
+
+print(extract_dr("DR 50 traffic 20000"))
+print(extract_traffic("DR 50 traffic 20000"))
