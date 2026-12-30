@@ -4,10 +4,14 @@ import re
 
 def classify_email(text):
     text = text.lower()
+    # client wording first, but "are you looking for..." is a vendor offering
+    looking = re.search(r"(?<!you )(?<!you are )(?<!you're )looking for", text)
+    if looking or "need sites" in text or "send list" in text:
+        return "client"
     if "guest post" in text or "link insertion" in text or "gp price" in text:
         return "vendor"
-    if "need sites" in text or "looking for" in text or "send list" in text:
-        return "client"
+    if extract_price(text) is not None and find_site(extract_domain(text)):
+        return "vendor"
     return "other"
 
 def extract_price(text):
@@ -61,11 +65,11 @@ MARGIN_PERCENT = 30
 def process_email(text):
     kind = classify_email(text)
     if kind == "vendor":
-        return process_vendor_email(text)
+        return handle_vendor_and_save(text)
     if kind == "client":
         niche = extract_niche(text)
         return f"Hi, here are matching {niche} sites:\n" + quote_client_saved(niche)
-    return "other: ignore"
+    return None  # no reply
 
 def load_sites():
     if not os.path.exists("sites.json"):
@@ -103,11 +107,17 @@ def extract_domain(text):
         return match.group(1).lower()
     return None
 
-def resolve_niche(text):
-    domain = extract_domain(text)
+def find_site(domain):
     for site in load_sites():
         if site["domain"] == domain:
-            return site["niche"]
+            return site
+    return None
+
+def resolve_niche(text):
+    domain = extract_domain(text)
+    site = find_site(domain)
+    if site:
+        return site["niche"]
     if domain:
         # ignore the domain itself, so "healthtech.com" does not count as "tech"
         text = text.lower().replace(domain, "")
@@ -117,8 +127,11 @@ def handle_vendor_and_save(text):
     niche = resolve_niche(text)
     reply = process_vendor_email(text, niche)
     if reply.startswith("accept"):
+        domain = extract_domain(text)
+        if domain is None:
+            return "ask_domain: Thanks, which site is this price for? Please send the URL."
         site = {
-            "domain": extract_domain(text),
+            "domain": domain,
             "niche": niche,
             "dr": extract_dr(text),
             "traffic": extract_traffic(text),
