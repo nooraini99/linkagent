@@ -21,7 +21,7 @@ def extract_price(text):
 
 def extract_niche(text):
     text = text.lower()
-    niches = ["finance", "saas", "tech", "health", "casino", "general"]
+    niches = ["finance", "saas", "tech", "health", "travel", "casino"]
     for niche in niches:
         if niche in text:
             return niche
@@ -168,5 +168,5 @@ def extract_traffic(text):
 
 print(extract_dr("DR 50 traffic 20000"))
 print(extract_traffic("DR 50 traffic 20000"))
-print(handle_vendor_and_save("Site: newfinance.com finance DR 50 traffic 20000 GP price is $200"))
+print(handle_vendor_and_save("Site: fitlife.com health DR 40 traffic 15000 GP price is $150"))
 print(len(load_sites()))
