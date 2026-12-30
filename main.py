@@ -53,9 +53,9 @@ print(decide(200, "finance"))
 print(decide(300, "finance"))
 print(decide(600, "finance"))
 
-def process_vendor_email(text):
+def process_vendor_email(text, niche=None):
     price = extract_price(text)
-    niche = extract_niche(text)
+    niche = niche or extract_niche(text)
     if price is None:
         return "ask_price: Hi, what is your best GP and LI price? Dofollow?"
     action = decide(price, niche)
@@ -147,12 +147,22 @@ def extract_domain(text):
 
 print(extract_domain("Site: newfinance.com GP price is $200"))
 
+def resolve_niche(text):
+    domain = extract_domain(text)
+    for site in load_sites():
+        if site["domain"] == domain:
+            # ignore the domain itself, so "healthtech.com" does not count as "tech"
+            niche = extract_niche(text.lower().replace(domain, ""))
+            return site["niche"] if niche == "general" else niche
+    return extract_niche(text)
+
 def handle_vendor_and_save(text):
-    reply = process_vendor_email(text)
+    niche = resolve_niche(text)
+    reply = process_vendor_email(text, niche)
     if reply.startswith("accept"):
         site = {
             "domain": extract_domain(text),
-            "niche": extract_niche(text),
+            "niche": niche,
             "dr": extract_dr(text),
             "traffic": extract_traffic(text),
             "vendor_price": extract_price(text),
