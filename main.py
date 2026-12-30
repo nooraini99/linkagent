@@ -36,6 +36,7 @@ NICHE_LIMITS = {
     "tech": 150,
     "saas": 200,
     "health": 200,
+    "travel": 150,
     "finance": 250,
     "casino": 400,
 }
@@ -116,11 +117,11 @@ def save_site(site):
     sites = load_sites()
     for s in sites:
         if s["domain"] == site["domain"]:
-            return sites
+            return False
     sites.append(site)
     with open("sites.json", "w") as f:
         json.dump(sites, f, indent=2)
-    return sites
+    return True
 
 print("---")
 print(len(load_sites()))
@@ -143,8 +144,9 @@ def handle_vendor_and_save(text):
             "traffic": extract_traffic(text),
             "vendor_price": extract_price(text),
         }
-        save_site(site)
-        return reply + " Saved to sites.json."
+        if save_site(site):
+            return reply + " Saved to sites.json."
+        return f'accept: Okay, ${site["vendor_price"]} works for {site["niche"]}. {site["domain"]} is already in my list.'
     return reply
 
 
