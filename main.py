@@ -114,6 +114,9 @@ def load_sites():
 
 def save_site(site):
     sites = load_sites()
+    for s in sites:
+        if s["domain"] == site["domain"]:
+            return sites
     sites.append(site)
     with open("sites.json", "w") as f:
         json.dump(sites, f, indent=2)
@@ -129,3 +132,29 @@ def extract_domain(text):
     return None
 
 print(extract_domain("Site: newfinance.com GP price is $200"))
+
+def handle_vendor_and_save(text):
+    reply = process_vendor_email(text)
+    if reply.startswith("accept"):
+        site = {
+            "domain": extract_domain(text),
+            "niche": extract_niche(text),
+            "dr": 0,
+            "traffic": 0,
+            "vendor_price": extract_price(text),
+        }
+        save_site(site)
+        return reply + " Saved to sites.json."
+    return reply
+
+print(handle_vendor_and_save("Site: newfinance.com finance GP price is $200"))
+print(len(load_sites()))
+def quote_client_saved(niche):
+    lines = []
+    for site in load_sites():
+        if site["niche"] == niche:
+            client_price = int(site["vendor_price"] * (1 + MARGIN_PERCENT / 100))
+            lines.append(f'{site["domain"]} - DR{site["dr"]} - {site["traffic"]} traffic - ${client_price}')
+    return "\n".join(lines) if lines else "No matching sites yet."
+
+print(quote_client_saved("finance"))
