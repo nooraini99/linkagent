@@ -121,3 +121,11 @@ def save_site(site):
 
 print("---")
 print(len(load_sites()))
+
+def extract_domain(text):
+    match = re.search(r"([a-zA-Z0-9-]+\.[a-zA-Z]{2,})", text)
+    if match:
+        return match.group(1).lower()
+    return None
+
+print(extract_domain("Site: newfinance.com GP price is $200"))
