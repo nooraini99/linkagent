@@ -139,16 +139,15 @@ def handle_vendor_and_save(text):
         site = {
             "domain": extract_domain(text),
             "niche": extract_niche(text),
-            "dr": 0,
-            "traffic": 0,
+            "dr": extract_dr(text),
+            "traffic": extract_traffic(text),
             "vendor_price": extract_price(text),
         }
         save_site(site)
         return reply + " Saved to sites.json."
     return reply
 
-print(handle_vendor_and_save("Site: newfinance.com finance GP price is $200"))
-print(len(load_sites()))
+
 def quote_client_saved(niche):
     lines = []
     for site in load_sites():
@@ -169,3 +168,5 @@ def extract_traffic(text):
 
 print(extract_dr("DR 50 traffic 20000"))
 print(extract_traffic("DR 50 traffic 20000"))
+print(handle_vendor_and_save("Site: newfinance.com finance DR 50 traffic 20000 GP price is $200"))
+print(len(load_sites()))
